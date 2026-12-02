@@ -1,0 +1,45 @@
+name: flowpilot
+
+services:
+  db:
+    image: postgres:18.6
+    environment:
+      POSTGRES_USER: flowpilot
+      POSTGRES_DB: flowpilot
+      POSTGRES_PASSWORD: ${FLOWPILOT_DB_PASSWORD:?Set FLOWPILOT_DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flowpilot -d flowpilot -h 127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build: .
+    environment:
+      FLOWPILOT_DB_USER: flowpilot
+      FLOWPILOT_DB_PASSWORD: ${FLOWPILOT_DB_PASSWORD:?Set FLOWPILOT_DB_PASSWORD in .env}
+      FLOWPILOT_DB_HOST: db
+      FLOWPILOT_DB_PORT: "5432"
+      FLOWPILOT_DB_NAME: ${FLOWPILOT_DB_NAME:-flowpilot}
+      FLOWPILOT_JWT_SECRET: ${FLOWPILOT_JWT_SECRET:?Set FLOWPILOT_JWT_SECRET in .env}
+      FLOWPILOT_LLM_BACKEND: ${FLOWPILOT_LLM_BACKEND:-mock}
+      FLOWPILOT_LLM_BASE_URL: ${FLOWPILOT_LLM_BASE_URL:-https://api.openai.com/v1}
+      FLOWPILOT_LLM_MODEL: ${FLOWPILOT_LLM_MODEL:-}
+      FLOWPILOT_LLM_API_KEY: ${FLOWPILOT_LLM_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+volumes:
+  postgres_data:

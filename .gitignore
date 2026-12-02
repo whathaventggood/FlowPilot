@@ -1,0 +1,51 @@
+# Local credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Local IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+__MACOSX/
+
+# Private learning and development material
+/AGENTS.md
+/PLAN.md
+/PROGRESS.md
+/EVIDENCE_LOG.md
+/exercises/
+/study_export/
+/generated_images/
+/docs/INTERVIEW_GUIDE.md
+/docs/CORE_CODE_PRACTICE.md
+/docs/RESUME.md
+/docs/STUDY_PLAN.md
+/docs/history/
+/docs/evidence/
+/scripts/check_rollback.py
+/scripts/read_tickets.py
+/scripts/inspect_tickets.sql
+
+# Local output; preserve synthetic demo fixture
+*.log
+!/fixtures/demo/build_failure.log
+*.sqlite
+*.sqlite3
+*.db
